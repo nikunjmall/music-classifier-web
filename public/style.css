@@ -1,0 +1,55 @@
+body {
+  background: linear-gradient(to bottom, #121212, #181818);
+  color: white;
+  font-family: 'Helvetica Neue', sans-serif;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.container {
+  margin-top: 100px;
+}
+
+.header-title {
+  font-size: 2.5rem;
+  margin-bottom: 40px;
+}
+
+.btn {
+  display: inline-block;
+  background: #1db954;
+  color: white;
+  padding: 15px 30px;
+  margin: 10px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-size: 1.2rem;
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.btn:hover {
+  transform: scale(1.1);
+  background: #1ed760;
+}
+
+.songs-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px;
+}
+
+.song-card {
+  background: #282828;
+  padding: 20px;
+  margin: 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.song-card:hover {
+  background: #1db954;
+  transform: scale(1.05);
+}

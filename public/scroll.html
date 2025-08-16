@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Moodify — Scroll</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{ --green:#1DB954; --dark:#0f0f0f; --card:#161616; --muted:#b6b6b6; }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:"Poppins",system-ui; color:#fff; background:linear-gradient(180deg,#0b0b0b,#151515);}
+    header{
+      position:sticky; top:0; z-index:10;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:16px 24px; background:rgba(12,12,12,.6); backdrop-filter:blur(8px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .brand{display:flex; align-items:center; gap:10px; font-weight:800}
+    .brand::before{content:""; width:10px;height:10px;border-radius:999px;background:var(--green);box-shadow:0 0 10px var(--green);}
+    .nav a{color:#e9e9e9; text-decoration:none; border:1px solid rgba(255,255,255,.1); padding:8px 14px; border-radius:999px; margin-left:8px;}
+    .nav a:hover{background:#1a1a1a}
+
+    .wrap{max-width:1200px; margin:24px auto 60px; padding:0 18px;}
+    .hero{
+      display:grid; grid-template-columns: 1fr .85fr; gap:22px; align-items:stretch;
+    }
+    @media(max-width:1020px){ .hero{grid-template-columns:1fr} }
+
+    .panel{
+      background:linear-gradient(180deg, rgba(22,22,22,.9), rgba(18,18,18,.9));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:22px; padding:22px; box-shadow:0 15px 40px rgba(0,0,0,.35);
+    }
+
+    .search{
+      display:flex; gap:10px; align-items:center; margin-bottom:16px;
+    }
+    .search input{
+      flex:1; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.08);
+      background:#0f0f0f; color:#eaeaea; outline:none;
+    }
+    .search button{
+      background:var(--green); color:#0c0c0c; border:none; border-radius:12px; padding:12px 16px; font-weight:700; cursor:pointer;
+    }
+    .search button:hover{filter:saturate(1.1)}
+
+    .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); gap:18px;}
+    .card{
+      background:#131313; border:1px solid rgba(255,255,255,.06); border-radius:18px; overflow:hidden;
+      transition:transform .25s ease, box-shadow .25s ease; transform:translateZ(0);
+    }
+    .card:hover{transform:translateY(-4px); box-shadow:0 12px 30px rgba(0,0,0,.35);}
+    .card .meta{display:flex; align-items:center; justify-content:space-between; padding:12px 14px; color:#cfcfcf}
+    .badge{padding:6px 10px; border-radius:999px; background:#0c0c0c; border:1px solid rgba(255,255,255,.1); font-size:.8rem;}
+
+    iframe{width:100%; height:420px; border:0; border-radius:0}
+    .note{color:#9b9b9b; font-size:.9rem; margin-top:10px;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Moodify</div>
+    <div class="nav">
+      <a href="index.html">Home</a>
+      <a href="classify.html">Classify</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <!-- Left: Playable embeds (no login needed; opens inside iframe if user is logged in to Spotify) -->
+      <div class="panel">
+        <div class="search">
+          <input id="q" placeholder="Search suggestions (UI only for now)… e.g., chill, party, workout"/>
+          <button id="apply">Suggest</button>
+        </div>
+
+        <div id="grid" class="grid">
+          <!-- Cards injected by JS below -->
+        </div>
+
+        <p class="note">Tip: For full playback inside the Spotify web player, make sure you’re logged in to Spotify in this browser.</p>
+      </div>
+
+      <!-- Right: Mood shelves -->
+      <div class="panel">
+        <h2 style="margin:6px 0 14px; font-weight:800;">Curated shelves</h2>
+        <div style="display:grid; gap:14px;">
+          <div class="card">
+            <div class="meta"><span>💃 Party Starter</span><span class="badge">Playlist</span></div>
+            <iframe loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              src="https://open.spotify.com/embed/playlist/37i9dQZF1DX0XUsuxWHRQd"></iframe>
+          </div>
+          <div class="card">
+            <div class="meta"><span>🌧 Sad Hours</span><span class="badge">Playlist</span></div>
+            <iframe loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              src="https://open.spotify.com/embed/playlist/37i9dQZF1DX7qK8ma5wgG1"></iframe>
+          </div>
+          <div class="card">
+            <div class="meta"><span>🌴 Chill Vibes</span><span class="badge">Playlist</span></div>
+            <iframe loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              src="https://open.spotify.com/embed/playlist/37i9dQZF1DX4WYpdgoIcn6"></iframe>
+          </div>
+          <div class="card">
+            <div class="meta"><span>😊 Happy Hits</span><span class="badge">Playlist</span></div>
+            <iframe loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              src="https://open.spotify.com/embed/playlist/37i9dQZF1DXdPec7aLTmlC"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // A few great public playlists to seed the grid.
+    const defaultPlaylists = [
+      {title:"Today's Top Hits", id:"37i9dQZF1DXcBWIGoYBM5M"},
+      {title:"RapCaviar", id:"37i9dQZF1DX0XUsuxWHRQd"},
+      {title:"lofi beats", id:"37i9dQZF1DXc8kgYqQLMfH"},
+      {title:"All Out 00s", id:"37i9dQZF1DX4o1oenSJRJd"},
+      {title:"Chillout Lounge", id:"37i9dQZF1DX4WYpdgoIcn6"},
+      {title:"Dance Party", id:"37i9dQZF1DX0bcQWzuB7ZO"},
+    ];
+
+    const shelves = {
+      party: ["37i9dQZF1DX0XUsuxWHRQd","37i9dQZF1DX0bcQWzuB7ZO","37i9dQZF1DX8tZsk68tuDw"],
+      chill: ["37i9dQZF1DX4WYpdgoIcn6","37i9dQZF1DXc8kgYqQLMfH","37i9dQZF1DX889U0CL85jj"],
+      workout: ["37i9dQZF1DX70RN3TfWWJh","37i9dQZF1DX76Wlfdnj7AP","37i9dQZF1DXa2SPUyWl8Y5"],
+      happy: ["37i9dQZF1DXdPec7aLTmlC","37i9dQZF1DX9XIFQuFvzM4","37i9dQZF1DX1BzILRveYHb"],
+      sad: ["37i9dQZF1DX7qK8ma5wgG1","37i9dQZF1DXcBWIGoYBM5M","37i9dQZF1DXbrUpGvoi3TS"]
+    };
+
+    const grid = document.getElementById('grid');
+    const q = document.getElementById('q');
+    const apply = document.getElementById('apply');
+
+    function makeCard(title, playlistId){
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <div class="meta">
+          <span>${title}</span>
+          <span class="badge">Playlist</span>
+        </div>
+        <iframe loading="lazy"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          src="https://open.spotify.com/embed/playlist/${playlistId}"></iframe>
+      `;
+      return div;
+    }
+
+    function loadDefault(){
+      grid.innerHTML = "";
+      defaultPlaylists.forEach(p => grid.appendChild(makeCard(p.title, p.id)));
+    }
+
+    function applyQuery(){
+      const key = q.value.trim().toLowerCase();
+      if(!key || !shelves[key]){ loadDefault(); return; }
+      grid.innerHTML = "";
+      shelves[key].forEach((id, i) => {
+        const title = key.charAt(0).toUpperCase()+key.slice(1) + " • Mix " + (i+1);
+        grid.appendChild(makeCard(title, id));
+      });
+    }
+
+    apply.addEventListener('click', applyQuery);
+    q.addEventListener('keydown', (e)=>{ if(e.key==='Enter') applyQuery(); });
+
+    loadDefault();
+  </script>
+</body>
+</html>

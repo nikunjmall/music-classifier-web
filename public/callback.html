@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spotify Callback</title>
+</head>
+<body>
+  <p>Loading...</p>
+  <script>
+    // Extract token from Spotify redirect URL
+    const hash = window.location.hash
+      .substring(1)
+      .split("&")
+      .reduce((acc, item) => {
+        let parts = item.split("=");
+        acc[parts[0]] = decodeURIComponent(parts[1]);
+        return acc;
+      }, {});
+
+    if (hash.access_token) {
+      // Store token in localStorage
+      localStorage.setItem("spotify_token", hash.access_token);
+      // Redirect back to scroll page
+      window.location.href = "scroll.html";
+    } else {
+      document.body.innerHTML = "<h3>⚠️ Error: No token received.</h3>";
+    }
+  </script>
+</body>
+</html>

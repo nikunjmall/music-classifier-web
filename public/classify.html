@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Moodify — Classify</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --green:#1DB954;
+      --green-2:#1ed760;
+      --dark:#0f0f0f;
+      --card:#171717;
+      --muted:#b5b5b5;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      color:#fff;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(29,185,84,.25), transparent 60%),
+        radial-gradient(900px 500px at 110% 10%, rgba(30,215,96,.18), transparent 50%),
+        url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=2400&auto=format&fit=crop') center/cover no-repeat fixed;
+    }
+    /* Dark overlay */
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      background:linear-gradient(180deg, rgba(0,0,0,.65), rgba(0,0,0,.8));
+      pointer-events:none; z-index:0;
+    }
+
+    /* Floating blobs */
+    .blob{position:fixed; filter:blur(50px); opacity:.6; z-index:0; pointer-events:none;}
+    .blob.one{width:380px;height:380px;background:#1db9543d; top:8%; left:6%; animation:float 12s ease-in-out infinite;}
+    .blob.two{width:420px;height:420px;background:#1ed76033; bottom:8%; right:10%; animation:float 14s ease-in-out infinite reverse;}
+    @keyframes float{
+      0%,100%{transform:translateY(0) translateX(0) scale(1)}
+      50%{transform:translateY(-20px) translateX(10px) scale(1.05)}
+    }
+
+    header{
+      position:sticky; top:0; z-index:10;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:16px 28px;
+      background:rgba(15,15,15,.55);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.3px;
+    }
+    .brand .dot{
+      width:12px; height:12px; border-radius:999px; background:var(--green);
+      box-shadow:0 0 10px var(--green);
+    }
+    .pill{
+      border:1px solid rgba(255,255,255,.1);
+      background:#0c0c0cb3;
+      padding:8px 14px; border-radius:999px; color:#e9e9e9; text-decoration:none;
+      transition:.25s transform, .25s background;
+    }
+    .pill:hover{transform:translateY(-1px); background:#141414}
+
+    .wrap{
+      position:relative; z-index:1;
+      max-width:1100px; margin:40px auto; padding:0 20px;
+    }
+
+    .hero{
+      display:grid; grid-template-columns: 1.15fr .85fr; gap:28px; align-items:stretch;
+    }
+    @media(max-width:900px){ .hero{grid-template-columns:1fr; } }
+
+    /* Glass card */
+    .card{
+      background:linear-gradient(180deg, rgba(23,23,23,.9), rgba(18,18,18,.9));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:22px; padding:28px;
+      box-shadow:0 15px 40px rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+    }
+
+    .title{
+      display:flex; align-items:center; gap:10px; margin:0 0 8px 0;
+      font-size:clamp(28px, 4vw, 40px); font-weight:800;
+    }
+    .title .spark{color:var(--green)}
+    .sub{color:var(--muted); margin:0 0 18px 0}
+
+    .drop{
+      position:relative;
+      border:2px dashed rgba(255,255,255,.15);
+      border-radius:18px; padding:22px; text-align:center;
+      transition:border-color .25s, background .25s;
+      background:rgba(255,255,255,.02);
+    }
+    .drop.drag{border-color:var(--green); background:rgba(29,185,84,.08)}
+    .drop input{display:none}
+    .drop .icon{
+      width:70px; height:70px; margin:6px auto 10px;
+      background: radial-gradient(circle at 30% 20%, #fff, #d8ffd8);
+      -webkit-mask:url('https://cdn-icons-png.flaticon.com/512/727/727245.png') center/contain no-repeat;
+              mask:url('https://cdn-icons-png.flaticon.com/512/727/727245.png') center/contain no-repeat;
+      filter:drop-shadow(0 0 20px rgba(29,185,84,.5));
+    }
+    .drop .btn{
+      display:inline-flex; align-items:center; gap:8px;
+      background:linear-gradient(135deg, var(--green), var(--green-2));
+      color:#0a0a0a; font-weight:700;
+      border:none; padding:12px 18px; border-radius:999px; cursor:pointer;
+      transition:.2s transform, .2s filter;
+    }
+    .drop .btn:hover{transform:translateY(-1px); filter:saturate(1.1)}
+
+    .progress{
+      margin-top:18px; height:10px; width:100%;
+      background:#222; border-radius:999px; overflow:hidden; display:none;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+    }
+    .bar{
+      height:100%; width:0%;
+      background:linear-gradient(90deg, var(--green), var(--green-2));
+      transition:width .18s ease;
+    }
+
+    .result{
+      margin-top:18px; display:none;
+      border-radius:14px; padding:14px 16px;
+      background:#121212; border:1px solid rgba(255,255,255,.08);
+      display:flex; align-items:center; gap:12px;
+    }
+    .chip{
+      padding:6px 12px; border-radius:999px; background:#0c0c0c; border:1px solid rgba(255,255,255,.08);
+      color:#eaeaea; font-weight:600; font-size:.86rem;
+    }
+
+    /* Right column: vibe gallery */
+    .gallery{
+      display:grid; grid-template-columns:1fr; gap:18px;
+    }
+    .tile{
+      position:relative; border-radius:20px; overflow:hidden; height:210px;
+      transform:translateZ(0);
+      box-shadow:0 15px 30px rgba(0,0,0,.35);
+    }
+    .tile img{width:100%; height:100%; object-fit:cover; filter:brightness(.8) saturate(1.1); transition:transform .8s ease;}
+    .tile:hover img{transform:scale(1.06)}
+    .tag{
+      position:absolute; left:14px; bottom:14px; padding:8px 12px; border-radius:999px;
+      background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.1); font-weight:700;
+    }
+
+    /* Fake waveform bars */
+    .wave{
+      display:flex; align-items:flex-end; gap:4px; height:46px; margin-top:8px;
+    }
+    .wave span{
+      width:5px; border-radius:3px; background:linear-gradient(180deg, var(--green-2), var(--green));
+      animation:beat 1s ease-in-out infinite; opacity:.9;
+    }
+    .wave span:nth-child(2){animation-delay:.1s}
+    .wave span:nth-child(3){animation-delay:.2s}
+    .wave span:nth-child(4){animation-delay:.3s}
+    .wave span:nth-child(5){animation-delay:.4s}
+    @keyframes beat{0%,100%{height:8px}50%{height:46px}}
+
+    footer{margin:28px 0 12px; text-align:center; color:#cfcfcf77; font-size:.85rem;}
+    .tiny{color:#9e9e9e;}
+  </style>
+</head>
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+
+  <header>
+    <div class="brand"><span class="dot"></span> Moodify</div>
+    <nav style="display:flex; gap:10px;">
+      <a class="pill" href="index.html">Home</a>
+      <a class="pill" href="scroll.html">Scroll Music</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <!-- LEFT: Upload & classify -->
+      <div class="card">
+        <h1 class="title">Classify your <span class="spark">music</span></h1>
+        <p class="sub">Upload a track and let the model guess the vibe — <em>Happy</em>, <em>Sad</em>, <em>Party</em>, or <em>Chill</em>. (Simulator for now.)</p>
+
+        <div class="drop" id="drop">
+          <div class="icon"></div>
+          <h3 style="margin:6px 0 6px; font-weight:800;">Drag & drop your audio here</h3>
+          <p style="margin:0 0 14px; color:var(--muted)">or</p>
+          <label class="btn">
+            <span>Choose a file</span>
+            <input id="file" type="file" accept="audio/*">
+          </label>
+
+          <div class="wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+
+          <div class="result" id="result">
+            <div class="chip" id="moodChip">Mood: …</div>
+            <div class="chip" id="fileChip">No file</div>
+          </div>
+
+          <div style="margin-top:14px; display:flex; gap:10px; justify-content:center;">
+            <button id="classifyBtn" class="btn" style="background:linear-gradient(135deg,#fff,#d8ffd8); color:#111;">🔎 Classify</button>
+            <button id="resetBtn" class="btn">↺ Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Gallery vibes -->
+      <div class="gallery">
+        <div class="tile">
+          <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=1600&auto=format&fit=crop" alt="Party">
+          <div class="tag">Party</div>
+        </div>
+        <div class="tile">
+          <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1600&auto=format&fit=crop" alt="Chill">
+          <div class="tag">Chill</div>
+        </div>
+        <div class="tile">
+          <img src="https://images.unsplash.com/photo-1518972559570-7cc1309f3229?q=80&w=1600&auto=format&fit=crop" alt="Happy">
+          <div class="tag">Happy</div>
+        </div>
+        <div class="tile">
+          <img src="https://images.unsplash.com/photo-1460039230329-eb070fc6c77c?q=80&w=1600&auto=format&fit=crop" alt="Sad">
+          <div class="tag">Sad</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>Tip: this page simulates classification while your ML model trains. Replace the JS later to call your API. <span class="tiny">© Moodify</span></footer>
+  </main>
+
+  <script>
+    // Elements
+    const drop = document.getElementById('drop');
+    const fileInput = document.getElementById('file');
+    const classifyBtn = document.getElementById('classifyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const progress = document.getElementById('progress');
+    const bar = document.getElementById('bar');
+    const result = document.getElementById('result');
+    const moodChip = document.getElementById('moodChip');
+    const fileChip = document.getElementById('fileChip');
+
+    // Drag & drop UX
+    ["dragenter","dragover"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault(); drop.classList.add('drag');}));
+    ["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault(); drop.classList.remove('drag');}));
+    drop.addEventListener('drop', e=>{
+      fileInput.files = e.dataTransfer.files;
+      if(fileInput.files[0]) fileChip.textContent = fileInput.files[0].name;
+    });
+    fileInput.addEventListener('change', ()=>{
+      if(fileInput.files[0]) fileChip.textContent = fileInput.files[0].name;
+    });
+
+    // Classification simulator
+    const moods = [
+      {name:'Happy', color:'#FFD54F'},
+      {name:'Sad', color:'#64B5F6'},
+      {name:'Party', color:'#FF6EC7'},
+      {name:'Chill', color:'#66D1C9'}
+    ];
+
+    classifyBtn.addEventListener('click', ()=>{
+      const file = fileInput.files[0];
+      if(!file){ alert('Please choose an audio file first.'); return; }
+
+      progress.style.display='block';
+      result.style.display='none';
+      bar.style.width='0%';
+
+      let p=0;
+      const timer = setInterval(()=>{
+        p += Math.random()*14+6; // spicy progress
+        if(p>=100) { p=100; clearInterval(timer); showResult(); }
+        bar.style.width = p+'%';
+      }, 120);
+    });
+
+    function showResult(){
+      const pick = moods[Math.floor(Math.random()*moods.length)];
+      moodChip.textContent = `Mood: ${pick.name}`;
+      moodChip.style.background = '#0c0c0c';
+      moodChip.style.border = '1px solid rgba(255,255,255,.1)';
+      moodChip.style.color = pick.color;
+
+      result.style.display='flex';
+      result.animate([{ transform:'translateY(8px)', opacity:0},{ transform:'translateY(0)', opacity:1}],{ duration:300, easing:'ease' });
+    }
+
+    resetBtn.addEventListener('click', ()=>{
+      fileInput.value = '';
+      fileChip.textContent = 'No file';
+      result.style.display='none';
+      progress.style.display='none';
+      bar.style.width='0%';
+    });
+  </script>
+</body>
+</html>
